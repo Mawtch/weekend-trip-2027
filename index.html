@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Next Weekend Getaway</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper: #FAF7F2;
+      --paper-dark: #F1EBE0;
+      --navy: #1B365D;
+      --navy-soft: #2A4B7C;
+      --terracotta: #C85A32;
+      --terracotta-soft: #E07A55;
+      --sage: #4A6B53;
+      --sage-soft: #648A6E;
+      --ink: #2C2A29;
+      --ink-muted: #5C5752;
+      --border-soft: rgba(27, 54, 93, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Subtle editorial paper texture */
+    .paper-texture {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(27, 54, 93, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(200, 90, 50, 0.025) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    /* Slide transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-36px);
+      z-index: 1;
+    }
+
+    /* Editorial Card Shadow & Frame */
+    .brochure-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 10px 30px -12px rgba(27, 54, 93, 0.1), 0 2px 6px -1px rgba(27, 54, 93, 0.04);
+    }
+
+    /* Heart Button Animation */
+    @keyframes popHeart {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop {
+      animation: popHeart 0.32s ease-out;
+    }
+
+    /* Custom Scrollbar for inner slide scroll on small screens */
+    .slide::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slide::-webkit-scrollbar-thumb {
+      background: rgba(27, 54, 93, 0.18);
+      border-radius: 9999px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Editorial Link Styling */
+    .editorial-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgba(200, 90, 50, 0.35);
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+    }
+    .editorial-link:hover {
+      color: var(--terracotta);
+      text-decoration-color: var(--terracotta);
+    }
+    .city-title-link {
+      color: var(--navy);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .city-title-link:hover {
+      color: var(--terracotta);
+    }
+    .city-title-link svg {
+      opacity: 0.4;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .city-title-link:hover svg {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+  </style>
+</head>
+<body class="paper-texture select-none sm:select-auto">
+
+  <!-- Top Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-[#E5DEC9] z-50">
+    <div id="progressBar" class="h-full bg-[#C85A32] transition-all duration-300 ease-out" style="width: 6.25%;"></div>
+  </div>
+
+  <!-- Top Header / Navigation Chrome -->
+  <header class="fixed top-1 left-0 right-0 z-40 px-4 sm:px-8 py-3 flex items-center justify-between pointer-events-none">
+    <button onclick="goToSlide(0)" class="pointer-events-auto flex items-center gap-2 text-[#1B365D] hover:text-[#C85A32] transition-colors bg-[#FAF7F2]/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#1B365D]/15 shadow-sm">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+      </svg>
+      <span class="font-serif-display font-semibold text-sm tracking-tight hidden sm:inline">Our Next Weekend Getaway</span>
+    </button>
+
+    <div class="pointer-events-auto flex items-center gap-2">
+      <!-- Shortlist Jump Button -->
+      <button onclick="goToSlide(15)" class="flex items-center gap-1.5 bg-[#FAF7F2]/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#1B365D]/15 shadow-sm text-sm font-medium text-[#1B365D] hover:border-[#C85A32] hover:text-[#C85A32] transition-colors">
+        <svg class="w-4 h-4 text-[#C85A32]" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="headerFavCount">0</span>
+        <span class="hidden sm:inline">Saved</span>
+      </button>
+
+      <!-- Overview Grid / Jump Drawer Toggle -->
+      <button onclick="toggleDrawer(true)" class="flex items-center gap-1.5 bg-[#1B365D] text-white px-3.5 py-1.5 rounded-full shadow-sm text-sm font-medium hover:bg-[#2A4B7C] transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span class="hidden sm:inline">All 13 Cities</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Slide Deck Viewport -->
+  <main id="deckContainer" class="relative w-full h-full">
+    <!-- Slides will be dynamically injected by JavaScript -->
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 px-4 sm:px-8 py-3 flex items-center justify-between bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/95 to-transparent pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="prevBtn" onclick="prevSlide()" aria-label="Previous Slide" class="flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#1B365D]/20 text-[#1B365D] shadow-sm hover:bg-[#1B365D] hover:text-white transition-all disabled:opacity-35 disabled:pointer-events-none">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-3 bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-[#1B365D]/15 shadow-sm">
+      <span id="slideCounter" class="text-sm font-semibold text-[#1B365D] tabular-nums">1 / 16</span>
+      <span class="text-[#1B365D]/30">|</span>
+      <span id="slideCategoryLabel" class="text-xs font-medium uppercase tracking-wider text-[#5C5752]">Cover</span>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="nextBtn" onclick="nextSlide()" aria-label="Next Slide" class="flex items-center justify-center w-11 h-11 rounded-full bg-[#1B365D] text-white shadow-sm hover:bg-[#C85A32] transition-all disabled:opacity-35 disabled:pointer-events-none">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Grid Overview / Jump to Category Drawer Modal -->
+  <div id="overviewModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-[#1B365D]/40 backdrop-blur-sm" onclick="toggleDrawer(false)"></div>
+    <div class="relative z-10 max-w-5xl mx-auto my-4 sm:my-8 max-h-[90vh] flex flex-col bg-[#FAF7F2] rounded-2xl shadow-2xl border border-[#1B365D]/15 overflow-hidden mx-3 sm:mx-auto">
+      <div class="px-6 py-4 bg-white border-b border-[#1B365D]/10 flex items-center justify-between">
+        <div>
+          <h2 class="font-serif-display text-2xl font-bold text-[#1B365D]">Browse All Destinations</h2>
+          <p class="text-sm text-[#5C5752]">Jump straight to any city or check your favorited shortlist.</p>
+        </div>
+        <button onclick="toggleDrawer(false)" class="p-2 rounded-full hover:bg-[#F1EBE0] text-[#1B365D] transition-colors" aria-label="Close overview">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="overviewGrid" class="p-6 overflow-y-auto space-y-6">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none translate-y-2 bg-[#1B365D] text-white px-5 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2">
+    <svg class="w-4 h-4 text-[#E07A55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // --- SVG Icon Library ---
+    const ICONS = {
+      plane: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+      book: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      cat: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3.1-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/></svg>`,
+      paw: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>`,
+      compass: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+      car: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
+      heartOutline: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      heartFill: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+      sparkle: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>`,
+      externalLink: `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`
+    };
+
+    // Helper to build clean external links
+    function extLink(url, label) {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">${label}</a>`;
+    }
+
+    // --- Curated 13 Destinations Data ---
+    const DESTINATIONS = [
+      {
+        id: 'charlotte',
+        slideNum: 3,
+        city: 'Charlotte, NC',
+        url: 'https://www.charlottesgotalot.com/',
+        tier: 'Easy Drive',
+        travel: 'Easy Drive · ~1 hr 15 min',
+        badgeColor: 'bg-[#4A6B53]/15 text-[#4A6B53] border-[#4A6B53]/30',
+        tagline: 'Zero-stress weekend right down the road with a miracle jet and adoptable cats.',
+        stamp: 'CLT',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.sullenbergeraviation.org/', 'Sullenberger Aviation Museum')} — home to the actual "Miracle on the Hudson" Airbus A320.` },
+          { icon: 'book', label: 'Libraries & Children', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.imaginon.org/', 'ImaginOn')} children’s library & youth theater hub in Uptown.` },
+          { icon: 'cat', label: 'Animals & Cats', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://www.mactabby.com/', 'Mac Tabby Cat Café')} in NoDa for an hour of coffee and adoptable felines.` }
+        ],
+        highlights: [
+          extLink('https://www.mintmuseum.org/', 'Mint Museum Uptown'),
+          `Freedom Park & ${extLink('https://winghavengardens.org/', 'Wing Haven Garden and Bird Sanctuary')}`,
+          'NoDa Arts District',
+          extLink('https://www.discoveryplace.org/', 'Discovery Place Science')
+        ],
+        logistics: 'Easiest low-effort single-night getaway—plenty of time for Uptown strolling and dinner.'
+      },
+      {
+        id: 'washington',
+        slideNum: 4,
+        city: 'Washington, DC',
+        url: 'https://washington.org/',
+        tier: 'Easy Drive',
+        travel: 'Easy Drive · ~5 hr or quick flight',
+        badgeColor: 'bg-[#4A6B53]/15 text-[#4A6B53] border-[#4A6B53]/30',
+        tagline: 'The ultimate free-museum playground for a librarian who loves flight and wildlife.',
+        stamp: 'DCA',
+        pillars: [
+          { icon: 'book', label: 'Libraries & Literature', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.loc.gov/', 'Library of Congress')} (book lovers’ paradise) & ${extLink('https://www.folger.edu/', 'Folger Shakespeare Library')}.` },
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://airandspace.si.edu/', 'Smithsonian National Air and Space Museum')} & the massive ${extLink('https://airandspace.si.edu/visit/udvar-hazy-center', 'Udvar-Hazy Center')} hangar.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://nationalzoo.si.edu/', 'Smithsonian’s National Zoo')} in leafy Woodley Park.` }
+        ],
+        highlights: [
+          extLink('https://www.nga.gov/', 'National Gallery of Art'),
+          extLink('https://npg.si.edu/', 'National Portrait Gallery'),
+          `Georgetown’s ${extLink('https://www.doaks.org/', 'Dumbarton Oaks Gardens')}`,
+          'Kramerbooks & Afterwords Cafe'
+        ],
+        logistics: 'Almost everything is free and walkable via Metro. Reserve free timed passes early.'
+      },
+      {
+        id: 'savannah',
+        slideNum: 5,
+        city: 'Savannah, GA',
+        url: 'https://www.visitsavannah.com/',
+        tier: 'Easy Drive',
+        travel: 'Easy Drive · ~4.5 hr',
+        badgeColor: 'bg-[#4A6B53]/15 text-[#4A6B53] border-[#4A6B53]/30',
+        tagline: 'Southern Gothic literature, moss-draped squares, and resident bookstore cats.',
+        stamp: 'SAV',
+        pillars: [
+          { icon: 'cat', label: 'Literature & Cats', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.flanneryoconnorhome.org/', 'Flannery O’Connor Childhood Home')} & ${extLink('https://www.eshaverbooks.com/', 'E. Shaver, Bookseller')} (with resident bookstore cats).` },
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.mightyeighth.org/', 'National Museum of the Mighty Eighth Air Force')} (~20 min west of downtown).` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://www.oatlandisland.org/', 'Oatland Island Wildlife Center')} shaded boardwalks and native Georgia wildlife.` }
+        ],
+        highlights: [
+          'Forsyth Park',
+          extLink('https://www.bonaventurehistorical.org/', 'Bonaventure Cemetery'),
+          `${extLink('https://www.telfair.org/', 'Telfair Museums')} (Owens-Thomas House & Jepson Center)`,
+          extLink('https://www.leopoldsicecream.com/', 'Leopold’s Ice Cream')
+        ],
+        logistics: 'Atmospheric, compact, and wonderfully walkable historic squares.'
+      },
+      {
+        id: 'dayton',
+        slideNum: 6,
+        city: 'Dayton, OH',
+        url: 'https://www.daytoncvb.com/',
+        tier: 'Easy Drive',
+        travel: 'Easy Drive · ~5.5 hr',
+        badgeColor: 'bg-[#4A6B53]/15 text-[#4A6B53] border-[#4A6B53]/30',
+        tagline: 'Crowd-free aviation paradise paired with celebrated poetry history.',
+        stamp: 'DAY',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.nationalmuseum.af.mil/', 'National Museum of the U.S. Air Force')} — the largest military aviation museum in the world.` },
+          { icon: 'book', label: 'Poetry', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.nps.gov/daav/learn/historyculture/paul-laurence-dunbar-house.htm', 'Paul Laurence Dunbar House Historic Site')} (celebrated poet & classmate of the Wright brothers).` },
+          { icon: 'compass', label: 'Extra Flight History', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://www.daytonhistory.org/', 'Carillon Historical Park')} & the Wright Cycle Company Complex.` }
+        ],
+        highlights: [
+          extLink('https://www.daytonartinstitute.org/', 'Dayton Art Institute'),
+          extLink('https://www.boonshoft.org/', 'Boonshoft Museum of Discovery'),
+          'Oregon Historic District',
+          extLink('https://www.sunwatch.org/', 'SunWatch Indian Village')
+        ],
+        logistics: 'Unbeatable crowd-free pace with easy, free parking right outside the hangars.'
+      },
+      {
+        id: 'philadelphia',
+        slideNum: 7,
+        city: 'Philadelphia, PA',
+        url: 'https://www.visitphilly.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'Rare manuscripts, Maurice Sendak artwork, poetry, and America’s first zoo.',
+        stamp: 'PHL',
+        pillars: [
+          { icon: 'book', label: 'Literature & Children', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://rosenbach.org/', 'The Rosenbach')} — an intimate townhouse museum holding Maurice Sendak artwork & rare manuscripts.` },
+          { icon: 'sparkle', label: 'More Literary', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.nps.gov/edal/', 'Edgar Allan Poe National Historic Site')} & the grand ${extLink('https://www.freelibrary.org/', 'Free Library of Philadelphia')}.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://www.philadelphiazoo.org/', 'Philadelphia Zoo')}, famous for its overhead "Zoo360" animal exploration trails.` }
+        ],
+        highlights: [
+          extLink('https://philamuseum.org/', 'Philadelphia Museum of Art'),
+          extLink('https://readingterminalmarket.org/', 'Reading Terminal Market'),
+          extLink('https://www.barnesfoundation.org/', 'Barnes Foundation'),
+          extLink('https://www.easternstate.org/', 'Eastern State Penitentiary')
+        ],
+        logistics: 'Walkable Center City layout; stay near Rittenhouse Square or Old City.'
+      },
+      {
+        id: 'newyork',
+        slideNum: 8,
+        city: 'New York, NY',
+        url: 'https://www.nyctourism.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'The original Winnie-the-Pooh, grand reading rooms, and a Concorde on the Hudson.',
+        stamp: 'NYC',
+        pillars: [
+          { icon: 'book', label: 'Libraries & Children', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.nypl.org/', 'NYPL Schwarzman Building')} (original Winnie-the-Pooh stuffed animals!) & ${extLink('https://www.themorgan.org/', 'Morgan Library & Museum')}.` },
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.intrepidmuseum.org/', 'Intrepid Museum')} featuring the supersonic Concorde and Space Shuttle Enterprise.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://centralparkzoo.com/', 'Central Park Zoo')} right off Fifth Avenue, or a half-day at the ${extLink('https://bronxzoo.com/', 'Bronx Zoo')}.` }
+        ],
+        highlights: [
+          extLink('https://www.metmuseum.org/', 'The Metropolitan Museum of Art'),
+          extLink('https://www.thehighline.org/', 'The High Line'),
+          extLink('https://www.strandbooks.com/', 'Strand Book Store'),
+          extLink('https://www.nybg.org/', 'New York Botanical Garden')
+        ],
+        logistics: 'Cluster by neighborhood each day (Midtown/Fifth Ave one day, West Side the next).'
+      },
+      {
+        id: 'chicago',
+        slideNum: 9,
+        city: 'Chicago, IL',
+        url: 'https://www.choosechicago.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'A historic Boeing 727 indoors, American writers, and a free lakefront zoo.',
+        stamp: 'ORD',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.msichicago.org/', 'Griffin Museum of Science and Industry')} — step inside a historic United Boeing 727.` },
+          { icon: 'book', label: 'Libraries & Writers', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://americanwritersmuseum.org/', 'American Writers Museum')}, ${extLink('https://www.chipublib.org/locations/34/', 'Harold Washington Library Center')}, & ${extLink('https://hemingwaybirthplace.com/', 'Hemingway Birthplace Museum')}.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `Free ${extLink('https://www.lpzoo.org/', 'Lincoln Park Zoo')} nestled right along the scenic lakefront park.` }
+        ],
+        highlights: [
+          extLink('https://www.artic.edu/', 'Art Institute of Chicago'),
+          extLink('https://www.architecture.org/', 'Chicago Architecture River Tour'),
+          extLink('https://www.sheddaquarium.org/', 'Shedd Aquarium'),
+          extLink('https://www.fieldmuseum.org/', 'Field Museum')
+        ],
+        logistics: 'Stay in the Loop or River North for easy transit north, south, and along the river.'
+      },
+      {
+        id: 'detroit',
+        slideNum: 10,
+        city: 'Detroit, MI',
+        url: 'https://visitdetroit.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'Walk inside the Wright brothers’ actual cycle shop and browse a massive rare bookstore.',
+        stamp: 'DTW',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.thehenryford.org/', 'The Henry Ford Museum')} (Ford Tri-Motor) & ${extLink('https://www.thehenryford.org/visit/greenfield-village/', 'Greenfield Village')} (Wright brothers’ relocated cycle shop).` },
+          { icon: 'paw', label: 'Animals & Art', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://detroitzoo.org/', 'Detroit Zoo')} (famous walk-through penguin center) & ${extLink('https://dia.org/', 'Detroit Institute of Arts')}.` },
+          { icon: 'book', label: 'Books', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.johnkingbooksdetroit.com/', 'John K. King Used & Rare Books')} — one of the largest used bookstores in the Midwest.` }
+        ],
+        highlights: [
+          extLink('https://www.motownmuseum.org/', 'Motown Museum'),
+          'Belle Isle Park & Conservatory',
+          'Guardian Building',
+          extLink('https://easternmarket.org/', 'Eastern Market')
+        ],
+        logistics: 'Rent a car to connect Dearborn, Midtown, and the zoo effortlessly.'
+      },
+      {
+        id: 'stlouis',
+        slideNum: 11,
+        city: 'St. Louis, MO',
+        url: 'https://explorestlouis.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'Playful, generous, and easy—home to one of America’s best free zoos and Lindbergh history.',
+        stamp: 'STL',
+        pillars: [
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://stlzoo.org/', 'Saint Louis Zoo')} in Forest Park — consistently ranked a top free zoo in the U.S.` },
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://mohistory.org/museum', 'Missouri History Museum')} featuring Charles Lindbergh & Spirit of St. Louis exhibits.` },
+          { icon: 'book', label: 'Libraries & Play', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.slpl.org/locations/central/', 'St. Louis Public Library Central Library')} (Beaux-Arts gem) & the whimsical ${extLink('https://www.citymuseum.org/', 'City Museum')}.` }
+        ],
+        highlights: [
+          extLink('https://www.gatewayarch.com/', 'Gateway Arch National Park'),
+          extLink('https://www.missouribotanicalgarden.org/', 'Missouri Botanical Garden'),
+          extLink('https://www.slam.org/', 'Saint Louis Art Museum'),
+          extLink('https://pulitzerarts.org/', 'Pulitzer Arts Foundation')
+        ],
+        logistics: 'Forest Park clusters top attractions together, making getting around a breeze.'
+      },
+      {
+        id: 'kansascity',
+        slideNum: 12,
+        city: 'Kansas City, MO',
+        url: 'https://www.visitkc.com/',
+        tier: 'Short Direct Flight',
+        travel: 'Short Direct Flight',
+        badgeColor: 'bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/25',
+        tagline: 'The creative wildcard—featuring a magical picture book museum and a giant bookshelf garage.',
+        stamp: 'MCI',
+        pillars: [
+          { icon: 'book', label: 'Children’s Books', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.rabbitholekc.org/', 'The Rabbit hOle')} — a deeply immersive museum celebrating American children’s picture books.` },
+          { icon: 'sparkle', label: 'Libraries', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://kclibrary.org/', 'Kansas City Public Library')}’s iconic giant "Community Bookshelf" parking garage facade.` },
+          { icon: 'plane', label: 'Aviation & Animals', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://twamuseum.org/', 'TWA Museum')} at the historic Downtown Airport & ${extLink('https://kansascityzoo.org/', 'Kansas City Zoo & Aquarium')}.` }
+        ],
+        highlights: [
+          extLink('https://nelson-atkins.org/', 'Nelson-Atkins Museum of Art'),
+          extLink('https://www.theworldwar.org/', 'National WWI Museum and Memorial'),
+          extLink('https://unionstation.org/', 'Union Station'),
+          'Country Club Plaza'
+        ],
+        logistics: 'Creative wildcard with relaxed driving, great coffee shops, and barbecue.'
+      },
+      {
+        id: 'denver',
+        slideNum: 13,
+        city: 'Denver, CO',
+        url: 'https://www.denver.org/',
+        tier: 'Longer Direct Flight',
+        travel: 'Longer Direct Flight',
+        badgeColor: 'bg-[#C85A32]/15 text-[#C85A32] border-[#C85A32]/30',
+        tagline: 'Crisp mountain sunshine, a colossal 1930s hangar museum, and a storied local bookstore.',
+        stamp: 'DEN',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://wingsmuseum.org/', 'Wings Over the Rockies Air & Space Museum')} inside a sprawling 1930s hangar.` },
+          { icon: 'book', label: 'Books', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://www.tatteredcover.com/', 'Tattered Cover Book Store')} & the historic ${extLink('https://mollybrown.org/', 'Molly Brown House Museum')}.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://denverzoo.org/', 'Denver Zoo')} set inside sunny City Park with mountain backdrops.` }
+        ],
+        highlights: [
+          extLink('https://www.denverartmuseum.org/', 'Denver Art Museum'),
+          extLink('https://www.botanicgardens.org/', 'Denver Botanic Gardens'),
+          'Union Station & LoDo',
+          extLink('https://www.redrocksonline.com/', 'Red Rocks Park and Amphitheatre')
+        ],
+        logistics: 'Sunny weather most of the year; stay in LoDo or Cherry Creek.'
+      },
+      {
+        id: 'seattle',
+        slideNum: 14,
+        city: 'Seattle, WA',
+        url: 'https://visitseattle.org/',
+        tier: 'Longer Direct Flight',
+        travel: 'Longer Direct Flight',
+        badgeColor: 'bg-[#C85A32]/15 text-[#C85A32] border-[#C85A32]/30',
+        tagline: 'A dream pairing of futuristic library architecture and 175+ legendary aircraft.',
+        stamp: 'SEA',
+        pillars: [
+          { icon: 'plane', label: 'Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.museumofflight.org/', 'The Museum of Flight')} — 175+ aircraft including Air Force One and a Concorde.` },
+          { icon: 'book', label: 'Libraries & Books', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `Rem Koolhaas’s striking ${extLink('https://www.spl.org/hours-and-locations/central-library', 'Seattle Central Library')} & ${extLink('https://www.elliottbaybook.com/', 'Elliott Bay Book Company')}.` },
+          { icon: 'paw', label: 'Animals', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `${extLink('https://www.zoo.org/', 'Woodland Park Zoo')} or the waterfront ${extLink('https://www.seattleaquarium.org/', 'Seattle Aquarium')}.` }
+        ],
+        highlights: [
+          extLink('https://www.pikeplacemarket.org/', 'Pike Place Market'),
+          extLink('https://www.chihulygardenandglass.com/', 'Chihuly Garden and Glass'),
+          'Olympic Sculpture Park',
+          'Ballard Locks'
+        ],
+        logistics: 'Best saved for a 3-day weekend to make the cross-country flight shine.'
+      },
+      {
+        id: 'sandiego',
+        slideNum: 15,
+        city: 'San Diego, CA',
+        url: 'https://www.sandiego.org/',
+        tier: 'Longer Direct Flight',
+        travel: 'Longer Direct Flight',
+        badgeColor: 'bg-[#C85A32]/15 text-[#C85A32] border-[#C85A32]/30',
+        tagline: 'Unbeatable coastal sunshine with a world-famous zoo, aircraft carrier, and Dr. Seuss library.',
+        stamp: 'SAN',
+        pillars: [
+          { icon: 'paw', label: 'Animals & Aviation', color: 'text-[#4A6B53]', bg: 'bg-[#4A6B53]/10', text: `Balboa Park — conveniently home to both the ${extLink('https://zoo.sandiegozoo.org/', 'San Diego Zoo')} and ${extLink('https://sandiegoairandspace.org/', 'San Diego Air & Space Museum')}.` },
+          { icon: 'plane', label: 'More Aviation', color: 'text-[#1B365D]', bg: 'bg-[#1B365D]/10', text: `${extLink('https://www.midway.org/', 'USS Midway Museum')} aircraft carrier docked on the downtown waterfront.` },
+          { icon: 'book', label: 'Children’s Literature', color: 'text-[#C85A32]', bg: 'bg-[#C85A32]/10', text: `${extLink('https://library.ucsd.edu/visit/geisel-library/', 'Geisel Library')} (named after Dr. Seuss) at UC San Diego.` }
+        ],
+        highlights: [
+          'Old Town San Diego',
+          'La Jolla Cove (sea lions!)',
+          extLink('https://sdmaritime.org/', 'Maritime Museum of San Diego'),
+          'Coronado Beach & Hotel del Coronado'
+        ],
+        logistics: 'Unbeatable sunshine; ideal for a relaxing long weekend escape.'
+      }
+    ];
+
+    const TOTAL_SLIDES = 16; // 0: Cover, 1: Overview, 2-14: Destinations, 15: Shortlist
+    let currentSlide = 0;
+    const STORAGE_KEY = 'weekend_getaway_favorites_v1';
+    let favorites = [];
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) favorites = JSON.parse(saved);
+    } catch (e) {
+      favorites = [];
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function toggleFavorite(id, btnEl) {
+      const idx = favorites.indexOf(id);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+      } else {
+        favorites.push(id);
+      }
+      saveFavorites();
+      updateFavUI();
+      if (btnEl) {
+        btnEl.classList.remove('heart-pop');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('heart-pop');
+      }
+    }
+
+    function updateFavUI() {
+      document.getElementById('headerFavCount').textContent = favorites.length;
+      DESTINATIONS.forEach(dest => {
+        const btn = document.getElementById(`fav-btn-${dest.id}`);
+        if (!btn) return;
+        const isFav = favorites.includes(dest.id);
+        if (isFav) {
+          btn.className = 'flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold transition-all bg-[#C85A32] border-[#C85A32] text-white shadow-md hover:bg-[#b54e29]';
+          btn.innerHTML = `${ICONS.heartFill}<span>Saved to Shortlist</span>`;
+        } else {
+          btn.className = 'flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold transition-all bg-white border-[#1B365D]/20 text-[#1B365D] hover:border-[#C85A32] hover:text-[#C85A32]';
+          btn.innerHTML = `${ICONS.heartOutline}<span>Save to Shortlist</span>`;
+        }
+      });
+      renderShortlistSlide();
+      renderOverviewGrid();
+    }
+
+    // --- Build Slides ---
+    function buildSlides() {
+      const container = document.getElementById('deckContainer');
+      let html = '';
+
+      // Slide 0: Cover Slide
+      html += `
+        <section id="slide-0" class="slide active flex items-center justify-center px-6 pt-20 pb-24">
+          <div class="max-w-4xl w-full text-center relative">
+            <!-- Decorative corner plane & book SVG -->
+            <div class="inline-flex items-center gap-4 px-5 py-2 rounded-full bg-white/80 border border-[#1B365D]/15 shadow-sm mb-8 text-[#1B365D]">
+              ${ICONS.plane}
+              <span class="w-1 h-1 rounded-full bg-[#C85A32]"></span>
+              ${ICONS.book}
+              <span class="w-1 h-1 rounded-full bg-[#C85A32]"></span>
+              ${ICONS.cat}
+              <span class="w-1 h-1 rounded-full bg-[#C85A32]"></span>
+              ${ICONS.paw}
+            </div>
+
+            <p class="uppercase tracking-[0.22em] text-xs sm:text-sm font-semibold text-[#C85A32] mb-4">
+              A Father &amp; Daughter Travel Edition
+            </p>
+            <h1 class="font-serif-display text-5xl sm:text-6xl md:text-7xl font-bold text-[#1B365D] leading-[1.08] tracking-tight mb-6">
+              Our Next<br /><span class="italic font-medium text-[#C85A32]">Weekend Getaway</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-[#5C5752] max-w-2xl mx-auto leading-relaxed mb-10">
+              13 Curated Destinations for a Book, Plane &amp; Animal Lover — departing from Winston-Salem, NC.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button onclick="nextSlide()" class="px-8 py-4 rounded-full bg-[#1B365D] text-white font-semibold text-base shadow-lg hover:bg-[#C85A32] transition-all flex items-center gap-2.5">
+                <span>Start Exploring</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </button>
+              <button onclick="toggleDrawer(true)" class="px-7 py-4 rounded-full bg-white text-[#1B365D] border border-[#1B365D]/20 font-medium text-base hover:border-[#1B365D] transition-all">
+                Jump to Any City
+              </button>
+            </div>
+            <p class="text-xs text-[#5C5752]/75 mt-10">Tip: Use arrow keys, swipe left/right, or click the hearts to build your shortlist.</p>
+          </div>
+        </section>
+      `;
+
+      // Slide 1: Overview / How It Works
+      html += `
+        <section id="slide-1" class="slide flex items-center justify-center px-4 sm:px-8 pt-20 pb-24">
+          <div class="max-w-5xl w-full">
+            <div class="text-center mb-8 sm:mb-10">
+              <p class="uppercase tracking-[0.2em] text-xs font-semibold text-[#C85A32] mb-2">How It Works</p>
+              <h2 class="font-serif-display text-3xl sm:text-5xl font-bold text-[#1B365D] mb-3">3 Travel Tiers, 4 Interest Pillars</h2>
+              <p class="text-[#5C5752] max-w-2xl mx-auto">Tap the heart on any destination that sparks your imagination. When you reach the end, your shortlist will be waiting to send back.</p>
+            </div>
+
+            <!-- 3 Travel Tiers -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-8">
+              <div onclick="goToSlide(2)" class="brochure-card rounded-2xl p-5 sm:p-6 cursor-pointer hover:-translate-y-1 transition-transform">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#4A6B53]/15 text-[#4A6B53] border border-[#4A6B53]/30">Tier 1 · 4 Cities</span>
+                  <span class="text-[#4A6B53]">${ICONS.car}</span>
+                </div>
+                <h3 class="font-serif-display text-2xl font-bold text-[#1B365D] mb-2">Easy Drives</h3>
+                <p class="text-sm text-[#5C5752] leading-relaxed">Charlotte, Washington DC, Savannah, and Dayton. Relaxed road trips ranging from 1.25 to 5.5 hours.</p>
+              </div>
+
+              <div onclick="goToSlide(6)" class="brochure-card rounded-2xl p-5 sm:p-6 cursor-pointer hover:-translate-y-1 transition-transform">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#1B365D]/10 text-[#1B365D] border border-[#1B365D]/25">Tier 2 · 6 Cities</span>
+                  <span class="text-[#1B365D]">${ICONS.plane}</span>
+                </div>
+                <h3 class="font-serif-display text-2xl font-bold text-[#1B365D] mb-2">Short Direct Flights</h3>
+                <p class="text-sm text-[#5C5752] leading-relaxed">Philadelphia, New York, Chicago, Detroit, St. Louis, and Kansas City. Quick hops packed with culture.</p>
+              </div>
+
+              <div onclick="goToSlide(12)" class="brochure-card rounded-2xl p-5 sm:p-6 cursor-pointer hover:-translate-y-1 transition-transform">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#C85A32]/15 text-[#C85A32] border border-[#C85A32]/30">Tier 3 · 3 Cities</span>
+                  <span class="text-[#C85A32]">${ICONS.compass}</span>
+                </div>
+                <h3 class="font-serif-display text-2xl font-bold text-[#1B365D] mb-2">Longer Direct Flights</h3>
+                <p class="text-sm text-[#5C5752] leading-relaxed">Denver, Seattle, and San Diego. Ideal for a memorable 3-day weekend adventure out West.</p>
+              </div>
+            </div>
+
+            <!-- 4 Interest Pillars -->
+            <div class="bg-[#F1EBE0]/80 border border-[#1B365D]/10 rounded-2xl p-5 sm:p-6">
+              <p class="text-xs font-semibold uppercase tracking-widest text-[#1B365D]/70 mb-4 text-center">Curated Around Your Favorites</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-11 h-11 rounded-full bg-[#1B365D]/10 text-[#1B365D] flex items-center justify-center">${ICONS.plane}</div>
+                  <span class="text-sm font-semibold text-[#1B365D]">Aviation</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-11 h-11 rounded-full bg-[#C85A32]/10 text-[#C85A32] flex items-center justify-center">${ICONS.book}</div>
+                  <span class="text-sm font-semibold text-[#1B365D]">Libraries &amp; Writers</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-11 h-11 rounded-full bg-[#C85A32]/15 text-[#C85A32] flex items-center justify-center">${ICONS.sparkle}</div>
+                  <span class="text-sm font-semibold text-[#1B365D]">Children’s Classics</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-11 h-11 rounded-full bg-[#4A6B53]/15 text-[#4A6B53] flex items-center justify-center">${ICONS.cat}</div>
+                  <span class="text-sm font-semibold text-[#1B365D]">Animals &amp; Cats</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // Slides 2–14: Destinations
+      DESTINATIONS.forEach((dest, idx) => {
+        const slideIndex = idx + 2;
+        const isFav = favorites.includes(dest.id);
+        html += `
+          <section id="slide-${slideIndex}" class="slide flex items-center justify-center px-4 sm:px-8 pt-20 pb-24">
+            <div class="max-w-4xl w-full brochure-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+              <!-- Subtle vintage airport stamp watermark -->
+              <div class="hidden sm:flex items-center justify-center w-24 h-24 rounded-full border-2 border-dashed border-[#1B365D]/15 text-[#1B365D]/20 font-serif-display font-bold text-2xl tracking-widest rotate-12 absolute top-6 right-6 pointer-events-none select-none">
+                ${dest.stamp}
+              </div>
+
+              <!-- Top Meta Row -->
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pr-0 sm:pr-28">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold border ${dest.badgeColor}">
+                  ${dest.tier === 'Easy Drive' ? ICONS.car : ICONS.plane}
+                  <span>${dest.travel}</span>
+                </span>
+                <button id="fav-btn-${dest.id}" onclick="toggleFavorite('${dest.id}', this)" class="flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold transition-all ${isFav ? 'bg-[#C85A32] border-[#C85A32] text-white shadow-md hover:bg-[#b54e29]' : 'bg-white border-[#1B365D]/20 text-[#1B365D] hover:border-[#C85A32] hover:text-[#C85A32]'}">
+                  ${isFav ? ICONS.heartFill : ICONS.heartOutline}
+                  <span>${isFav ? 'Saved to Shortlist' : 'Save to Shortlist'}</span>
+                </button>
+              </div>
+
+              <!-- City Headline -->
+              <h2 class="font-serif-display text-4xl sm:text-5xl font-bold leading-tight mb-2">
+                <a href="${dest.url}" target="_blank" rel="noopener noreferrer" class="city-title-link" title="Official tourism guide for ${dest.city}">
+                  <span>${dest.city}</span>
+                  ${ICONS.externalLink}
+                </a>
+              </h2>
+              <p class="font-serif-display italic text-lg sm:text-xl text-[#C85A32] mb-6">${dest.tagline}</p>
+
+              <!-- Interest Pillars (3-col on desktop) -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-3.5">
+                ${dest.pillars.map(p => `
+                  <div class="flex flex-col gap-2.5 p-4 rounded-2xl bg-[#FAF7F2] border border-[#1B365D]/10">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl ${p.bg} ${p.color} flex items-center justify-center shrink-0">
+                        ${ICONS[p.icon]}
+                      </div>
+                      <h3 class="text-xs font-bold uppercase tracking-wider ${p.color}">${p.label}</h3>
+                    </div>
+                    <p class="text-sm text-[#2C2A29] leading-relaxed">${p.text}</p>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- 5th Card: Other Attractions & Highlights (Full width) -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-[#F1EBE0]/65 border border-[#1B365D]/12 mb-4">
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="text-[#C85A32]">${ICONS.sparkle}</span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-[#1B365D]">Other Attractions &amp; Highlights</h3>
+                </div>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-[#2C2A29]">
+                  ${dest.highlights.map(item => `
+                    <li class="flex items-start gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#C85A32] mt-2 shrink-0"></span>
+                      <span>${item}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <!-- Logistics Footer Strip -->
+              <div class="flex items-start gap-3 px-4 py-3 rounded-xl bg-[#1B365D]/5 border border-[#1B365D]/10 text-sm text-[#1B365D]">
+                <span class="shrink-0 mt-0.5">${ICONS.compass}</span>
+                <div><span class="font-semibold">Logistics:</span> ${dest.logistics}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      // Slide 15: Shortlist & Vote Summary Slide
+      html += `
+        <section id="slide-15" class="slide flex items-center justify-center px-4 sm:px-8 pt-20 pb-24">
+          <div id="shortlistContent" class="max-w-4xl w-full brochure-card rounded-3xl p-6 sm:p-10">
+            <!-- Dynamically rendered -->
+          </div>
+        </section>
+      `;
+
+      container.innerHTML = html;
+      renderShortlistSlide();
+      renderOverviewGrid();
+    }
+
+    function renderShortlistSlide() {
+      const container = document.getElementById('shortlistContent');
+      if (!container) return;
+
+      const favObjects = DESTINATIONS.filter(d => favorites.includes(d.id));
+
+      if (favObjects.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <div class="w-16 h-16 rounded-full bg-[#C85A32]/10 text-[#C85A32] flex items-center justify-center mx-auto mb-5">
+              ${ICONS.heartOutline}
+            </div>
+            <p class="uppercase tracking-[0.2em] text-xs font-semibold text-[#C85A32] mb-2">Final Stop</p>
+            <h2 class="font-serif-display text-3xl sm:text-5xl font-bold text-[#1B365D] mb-4">Your Shortlist Is Empty</h2>
+            <p class="text-[#5C5752] max-w-lg mx-auto mb-8 leading-relaxed">
+              Click the <span class="font-semibold text-[#C85A32]">Save to Shortlist</span> heart button on any city you’d love to visit, then come back here to copy and send your top picks!
+            </p>
+            <button onclick="goToSlide(2)" class="px-7 py-3.5 rounded-full bg-[#1B365D] text-white font-semibold hover:bg-[#C85A32] transition-colors">
+              Start Browsing Cities
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="uppercase tracking-[0.2em] text-xs font-semibold text-[#C85A32] mb-1">Your Vote &amp; Shortlist</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#1B365D]">
+              ${favObjects.length} Favorite ${favObjects.length === 1 ? 'Destination' : 'Destinations'}
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyShortlist()" class="px-5 py-2.5 rounded-full bg-[#C85A32] text-white text-sm font-semibold shadow-md hover:bg-[#b54e29] transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy My Top Picks</span>
+            </button>
+            <button onclick="clearFavorites()" class="px-4 py-2.5 rounded-full border border-[#1B365D]/20 text-[#5C5752] text-sm font-medium hover:text-[#1B365D] hover:border-[#1B365D] transition-colors">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          ${favObjects.map(d => `
+            <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#1B365D]/15 flex items-start justify-between gap-3">
+              <div class="cursor-pointer" onclick="goToSlide(${d.slideNum - 1})">
+                <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-2 ${d.badgeColor}">${d.tier}</span>
+                <h3 class="font-serif-display text-xl font-bold text-[#1B365D] hover:text-[#C85A32] transition-colors">${d.city}</h3>
+                <p class="text-xs text-[#5C5752] mt-1">${d.tagline}</p>
+              </div>
+              <button onclick="toggleFavorite('${d.id}')" title="Remove" class="p-1.5 rounded-full text-[#C85A32] hover:bg-[#C85A32]/10 transition-colors shrink-0">
+                ${ICONS.heartFill}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+
+        <p class="text-xs text-[#5C5752] text-center">Click "Copy My Top Picks" to copy a ready-to-text message with your favorite weekend getaway choices.</p>
+      `;
+    }
+
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overviewGrid');
+      if (!grid) return;
+
+      const tiers = ['Easy Drive', 'Short Direct Flight', 'Longer Direct Flight'];
+      grid.innerHTML = tiers.map(tier => {
+        const items = DESTINATIONS.filter(d => d.tier === tier);
+        return `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-widest text-[#C85A32] mb-3">${tier} (${items.length})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              ${items.map(d => {
+                const isFav = favorites.includes(d.id);
+                return `
+                  <div onclick="goToSlide(${d.slideNum - 1}); toggleDrawer(false);" class="p-3.5 rounded-xl bg-white border ${isFav ? 'border-[#C85A32]' : 'border-[#1B365D]/15'} shadow-sm hover:border-[#1B365D] cursor-pointer transition-all flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-serif-display font-bold text-[#1B365D]">${d.city}</div>
+                      <div class="text-xs text-[#5C5752]">Slide ${d.slideNum}</div>
+                    </div>
+                    <span class="${isFav ? 'text-[#C85A32]' : 'text-[#1B365D]/20'}">
+                      ${isFav ? ICONS.heartFill : ICONS.heartOutline}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyShortlist() {
+      const favObjects = DESTINATIONS.filter(d => favorites.includes(d.id));
+      if (favObjects.length === 0) return;
+
+      const lines = [
+        'Hey Dad! Here are my top picks for our next weekend getaway:',
+        '',
+        ...favObjects.map((d, i) => `${i + 1}. ${d.city} (${d.tier})`),
+        '',
+        'Let’s pick a date!'
+      ];
+      const text = lines.join('\n');
+
+      // Reliable iFrame-compatible copy
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Shortlist copied! Ready to text to Dad.');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function clearFavorites() {
+      favorites = [];
+      saveFavorites();
+      updateFavUI();
+      showToast('Shortlist cleared.');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function toggleDrawer(open) {
+      const modal = document.getElementById('overviewModal');
+      if (open) {
+        renderOverviewGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    // --- Slide Navigation ---
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      const oldSlide = document.getElementById(`slide-${currentSlide}`);
+      const newSlide = document.getElementById(`slide-${index}`);
+
+      if (oldSlide && oldSlide !== newSlide) {
+        oldSlide.classList.remove('active');
+        if (index > currentSlide) {
+          oldSlide.classList.add('exit-left');
+        } else {
+          oldSlide.classList.remove('exit-left');
+        }
+        setTimeout(() => oldSlide.classList.remove('exit-left'), 450);
+      }
+
+      if (newSlide) {
+        newSlide.scrollTop = 0;
+        newSlide.classList.remove('exit-left');
+        newSlide.classList.add('active');
+      }
+
+      currentSlide = index;
+      updateChrome();
+    }
+
+    function nextSlide() {
+      if (currentSlide < TOTAL_SLIDES - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function updateChrome() {
+      const pct = ((currentSlide + 1) / TOTAL_SLIDES) * 100;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === TOTAL_SLIDES - 1;
+
+      const labelEl = document.getElementById('slideCategoryLabel');
+      if (currentSlide === 0) labelEl.textContent = 'Cover';
+      else if (currentSlide === 1) labelEl.textContent = 'Overview';
+      else if (currentSlide === 15) labelEl.textContent = 'Your Shortlist';
+      else labelEl.textContent = DESTINATIONS[currentSlide - 2].tier;
+    }
+
+    // --- Keyboard Navigation ---
+    window.addEventListener('keydown', (e) => {
+      const modalOpen = !document.getElementById('overviewModal').classList.contains('hidden');
+      if (e.key === 'Escape' && modalOpen) {
+        toggleDrawer(false);
+        return;
+      }
+      if (modalOpen) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+    });
+
+    // --- Touch Swipe Navigation ---
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 65) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Initialize
+    buildSlides();
+    updateFavUI();
+    updateChrome();
+  </script>
+</body>
+</html>
